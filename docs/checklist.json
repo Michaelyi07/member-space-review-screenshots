@@ -1,0 +1,122 @@
+[
+  {
+    "no": "01",
+    "page": "Splash & brand entry",
+    "purpose": "Brand splash with fictional tagline",
+    "review_file": "screenshots/review/01_review.png",
+    "hires_file": "screenshots/hires/01_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "02",
+    "page": "Login & member auth",
+    "purpose": "Sign-in with a fictional member account",
+    "review_file": "screenshots/review/02_review.png",
+    "hires_file": "screenshots/hires/02_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "03",
+    "page": "Home dashboard",
+    "purpose": "Today's highlights across the member space",
+    "review_file": "screenshots/review/03_review.png",
+    "hires_file": "screenshots/hires/03_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "04",
+    "page": "Resource hall",
+    "purpose": "Fictional supply/demand listings",
+    "review_file": "screenshots/review/04_review.png",
+    "hires_file": "screenshots/hires/04_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "05",
+    "page": "Resource detail",
+    "purpose": "One fictional resource listing detail",
+    "review_file": "screenshots/review/05_review.png",
+    "hires_file": "screenshots/hires/05_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "06",
+    "page": "Resource map",
+    "purpose": "Street-level fictional map markers",
+    "review_file": "screenshots/review/06_review.png",
+    "hires_file": "screenshots/hires/06_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "07",
+    "page": "Event list",
+    "purpose": "Upcoming fictional member events",
+    "review_file": "screenshots/review/07_review.png",
+    "hires_file": "screenshots/hires/07_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "08",
+    "page": "Event registration",
+    "purpose": "Registration form with fictional data",
+    "review_file": "screenshots/review/08_review.png",
+    "hires_file": "screenshots/hires/08_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "09",
+    "page": "Event ticket",
+    "purpose": "Electronic ticket for a fictional event",
+    "review_file": "screenshots/review/09_review.png",
+    "hires_file": "screenshots/hires/09_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "10",
+    "page": "Member feed",
+    "purpose": "Fictional member posts and updates",
+    "review_file": "screenshots/review/10_review.png",
+    "hires_file": "screenshots/hires/10_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "11",
+    "page": "My membership",
+    "purpose": "Membership card with fictional ID",
+    "review_file": "screenshots/review/11_review.png",
+    "hires_file": "screenshots/hires/11_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  },
+  {
+    "no": "12",
+    "page": "Assistant chat",
+    "purpose": "Fictional Q&A with the member assistant",
+    "review_file": "screenshots/review/12_review.png",
+    "hires_file": "screenshots/hires/12_hires.png",
+    "data_source": "fictional stub",
+    "debug_hidden": "Y",
+    "status_bar_unified": "Y"
+  }
+]

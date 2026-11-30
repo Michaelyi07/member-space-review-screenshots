@@ -1,0 +1,70 @@
+Solution — Review Submission Screenshot Checklist, Specifications & Package (S4-REV-006)
+
+Public repo (anonymous retrieval, every file named below is in it):
+https://github.com/Michaelyi07/member-space-review-screenshots
+Commit: @HEAD7@ (full SHA @HEAD@).
+
+## Deliverables (all in the public repo)
+- `docs/checklist.json` and `docs/checklist.md` — 12-row checklist (number, page, purpose, two filenames, fictional-source/debug/status flags) and specification.
+- `screenshot_package.xlsx` — Excel package with two sheets: Screenshot checklist (12 rows) and Screenshot specification.
+- `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG.
+- `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG, for website and promotional materials.
+- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — renderer from the S3-MINI page stub, package builder, 11 mechanical gates.
+- `verification_log.md`, `README.md` — real outputs and integration points.
+
+## Acceptance criteria — implementation, gate and raw result
+
+AC1 "no fewer than 10 screenshots, with file names corresponding to the checklist numbers":
+12 pages in the checklist; gate G1 asserts rows>=10; gate G2 asserts verbatim file paths == checklist paths for both sets. PASS.
+
+AC2 "no real company or personal information in the screenshots":
+Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
+
+AC3 "no debug information or test markers in the screenshots":
+The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all 45 drawn strings (EN+CN markers); gate G5b verifies the Excel package; gate G7 checks each page's status-bar strip is byte-identical across all pages (one unified status-bar template). PASS.
+
+Also shipped: high-resolution set with identical page coverage (G8), non-blank and resolution check on all 24 PNGs (G6).
+
+## Verification record (real commands and raw output)
+
+Environment: Windows 64-bit; Python 3.13.14; Pillow 13.0.0; openpyxl 3.1.5. Screenshots rendered locally from a page stub; no browser, no login, no third-party SDK.
+
+```
+$ python -c "import sys,PIL,openpyxl;print('python',sys.version.split()[0],'Pillow',PIL.__version__,'openpyxl',openpyxl.__version__)"
+python 3.13.14 Pillow 13.0.0 openpyxl 3.1.5
+
+$ python tools/verify_gates.py
+==============================================================
+[PASS] G1 checklist >= 10 pages
+       rows=12
+[PASS] G2 review verbatim filenames == checklist paths
+       files=12 expected=12 missing=[] extra=[]
+[PASS] G2 hires verbatim filenames == checklist paths
+       files=12 expected=12 missing=[] extra=[]
+[PASS] G3 every row fictional source
+       rows=12
+[PASS] G4 debug hidden + status unified flags
+       all Y
+[PASS] G5 no debug/test markers in drawn text
+       scanned=45 strings hits=[]
+[PASS] G5b Excel package sheets+rows+filenames
+       sheets=['Screenshot checklist', 'Screenshot specification'] rows=12 files_match=True
+[PASS] G6 review resolution + non-blank
+       checked=12 all ok
+[PASS] G7 review unified status bar
+       identical across all pages
+[PASS] G6 hires resolution + non-blank
+       checked=12 all ok
+[PASS] G7 hires unified status bar
+       identical across all pages
+[PASS] G8 hi-res set == review set
+       review=12 hires=12
+==============================================================
+ALL GATES: PASS
+
+$ python tools/make_package.py
+wrote screenshot_package.xlsx sheets: ['Screenshot checklist', 'Screenshot specification']
+```
+
+## Scope, dependency and confidentiality
+Flat one-time scope: checklist + specs + full screenshot package + hi-res set. S3-MINI is a local page stub; swap point documented in README, no other S4-REV tickets included. Screenshot dimensions are a documented stub spec (ticket fixed no numeric values); re-verify the current platform spec at submission. Only fictional data; no real personal or enterprise information; no client name.
