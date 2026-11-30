@@ -98,6 +98,27 @@ def main() -> None:
         gate(f"G7 {set_name} unified status bar", not diffs,
              f"mismatches={diffs[:3]}" if diffs else "identical across all pages")
 
+        # G9 (image-level): every shipped PNG must be byte-identical to a fresh
+        # render from the renderer. A debug overlay/watermark added after
+        # rendering would change bytes and FAIL here — no OCR needed.
+        import tempfile
+        mismatched = []
+        for no, title, _purpose in renderer.PAGES:
+            rel = f"screenshots/{set_name}/{no}_{set_name}.png"
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+                tmppath = tf.name
+            try:
+                renderer.render_page(no, title, ew, eh, Path(tmppath))
+                fresh = Path(tmppath).read_bytes()
+            finally:
+                Path(tmppath).unlink(missing_ok=True)
+            shipped = (ROOT / rel).read_bytes()
+            if fresh != shipped:
+                mismatched.append(rel)
+        gate(f"G9 {set_name} PNG bytes == fresh render (no post-hoc overlay)",
+             not mismatched,
+             f"mismatches={mismatched[:3]}" if mismatched else f"{len(imgs)} images byte-identical to renderer output")
+
     # Hi-res set covers the same page numbers as the review set.
     rnums = {p.stem.split("_")[0] for p in (ROOT / "screenshots/review").glob("*.png")}
     hnums = {p.stem.split("_")[0] for p in (ROOT / "screenshots/hires").glob("*.png")}

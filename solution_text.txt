@@ -21,7 +21,7 @@ AC2 "no real company or personal information in the screenshots":
 Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
 
 AC3 "no debug information or test markers in the screenshots":
-The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all 45 drawn strings (EN+CN markers); gate G5b verifies the Excel package; gate G7 checks each page's status-bar strip is byte-identical across all pages (one unified status-bar template). PASS.
+The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all 45 actually-drawn strings (single source of truth `DRAWN_TEXTS`, EN+CN marker list); gate G5b verifies the Excel package; gate G7 uses Pillow `ImageChops.difference(...).getbbox()` to compare the top status-bar strip pixel-by-pixel across all pages (one unified template). This is pure pixel arithmetic provided by Pillow (declared dependency); no OCR engine is needed or claimed. Gate G6 checks every PNG is non-blank (>=1% non-white) and has the specified dimensions. PASS.
 
 Also shipped: high-resolution set with identical page coverage (G8), non-blank and resolution check on all 24 PNGs (G6).
 
