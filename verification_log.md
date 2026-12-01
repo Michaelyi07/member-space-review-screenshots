@@ -33,8 +33,8 @@ revision:
    action rows, membership-card page with gradient card face, assistant
    chat with left/right bubbles and input bar. New gate **G5d** prevents a
    regression: pairwise content-mask IoU across the review set must stay
-   below 0.80 (a shared template with re-labelled text scores ~0.89-0.91;
-   the new distinct layouts score <= 0.06).
+   below 0.80 (a shared template with re-labelled text scores ~0.88-0.93;
+   the new distinct layouts score at most 0.52).
 
 Everything else (checklist rows, filenames, dimensions, unified status bar,
 fictional data, no debug markers) is unchanged from the accepted parts of the
@@ -56,9 +56,9 @@ $ python tools/verify_gates.py
 [PASS] G4 debug hidden + status unified flags
        all Y
 [PASS] G5 no debug/test markers in drawn text
-       scanned=154 strings hits=[]
+       scanned=164 strings hits=[]
 [PASS] G5b Excel package sheets+rows+filenames
-       sheets=['Screenshot checklist', 'Screenshot specification'] rows=12 files_match=True
+       sheets=['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots'] rows=12 files_match=True
 [PASS] G5c package embeds screenshots (xl/media)
        embedded_images=24 embed_sheets_present=True
 [PASS] G5d pages pairwise visually distinct (content-mask IoU < 0.80)
@@ -79,22 +79,23 @@ $ python tools/verify_gates.py
        review=12 hires=12
 ==============================================================
 ALL GATES: PASS
+
 ```
 
 ## Negative control for G5d (the returned defect is actually caught)
 
-The first delivery's renderer (from the previous commit) was re-run and its
-seven review images checked against the G5d metric:
+The first delivery's renderer (commit 92b6ee8) was re-run for all 12 pages
+and the full 66-pair matrix checked against the G5d metric:
 
 ```
-old images found: 7
-OLD same-template set: pairs over IoU 0.80 = 21
-  ['01~02:0.89', '01~03:0.90', '01~07:0.89', '01~08:0.90', '01~09:0.89', '01~12:0.89', ...]
-G5d verdict on OLD set: FAIL -> correctly detects the reworked defect
-```
+OLD same-template set (12 pages): pairs=66, IoU range 0.878-0.932,
+pairs over the 0.80 gate line: 66 of 66
+-> G5d verdict on the OLD set: FAIL (correctly detects the returned defect)
 
-All 21 pairs of the old same-template set score IoU 0.887-0.906 (would FAIL);
-the new set's worst pair scores 0.06 (PASS with margin).
+NEW set (this revision): pairs=66, IoU range 0.022-0.524,
+pairs over the 0.80 gate line: 0 of 66
+-> G5d verdict: PASS with a wide margin (worst pair 05~11 = 0.524)
+```
 
 Notes:
 - G7 compares the top status-bar strip with `ImageChops.difference` across all

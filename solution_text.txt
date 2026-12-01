@@ -27,9 +27,9 @@ Commit: @HEAD7@ (full SHA @HEAD@).
    11 membership-card page with gradient card face and menu list, 12
    assistant chat with left/right bubbles and input bar. All content is
    fictional. New gate G5d prevents regression: pairwise content-mask IoU
-   across the review set must stay < 0.80 — the old same-template set scores
-   0.887-0.906 on all 21 pairs (negative control, FAILs the gate), the new
-   set's worst pair scores 0.06.
+   across the review set must stay < 0.80 — re-running the previous
+   same-template renderer, all 66 pairs score 0.878-0.932 (negative control:
+   every pair FAILs the gate), while the new set's worst pair scores 0.52.
 
 Everything returned as acceptable (checklist rows, filenames, dimensions,
 unified status bar, fictional data, no debug markers) is unchanged.
@@ -39,7 +39,7 @@ unified status bar, fictional data, no debug markers) is unchanged.
 - `screenshot_package.xlsx` — Excel package, 4 sheets: Screenshot checklist (12 rows), Screenshot specification, Review screenshots (12 embedded images, labelled No./page/purpose), Hi-res screenshots (12 embedded images).
 - `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG, one distinct layout per page.
 - `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG.
-- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 14 mechanical gates.
+- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 16 gate checks.
 - `verification_log.md`, `README.md` — real outputs and integration points.
 
 ## Acceptance criteria — implementation, gate and raw result
@@ -48,7 +48,7 @@ AC1 "no fewer than 10 screenshots, with file names corresponding to the checklis
 12 pages in the checklist; gate G1 asserts rows>=10; gate G2 asserts verbatim file paths == checklist paths for both sets. PASS.
 
 AC2 "no real company or personal information in the screenshots":
-Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the 154 strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
+Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the 164 strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
 
 AC3 "no debug information or test markers in the screenshots":
 The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all drawn strings (single source of truth DRAWN_TEXTS); gate G7 uses Pillow ImageChops.difference(...).getbbox() to compare the top status-bar strip pixel-by-pixel across all pages (one unified template); gate G9 re-renders every page and requires shipped PNGs byte-identical, so nothing can be overlaid after rendering; gate G6 checks dimensions and >=1% non-white on all 24 PNGs. PASS.
@@ -71,9 +71,9 @@ $ python tools/verify_gates.py
 [PASS] G4 debug hidden + status unified flags
        all Y
 [PASS] G5 no debug/test markers in drawn text
-       scanned=154 strings hits=[]
+       scanned=164 strings hits=[]
 [PASS] G5b Excel package sheets+rows+filenames
-       sheets=['Screenshot checklist', 'Screenshot specification'] rows=12 files_match=True
+       sheets=['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots'] rows=12 files_match=True
 [PASS] G5c package embeds screenshots (xl/media)
        embedded_images=24 embed_sheets_present=True
 [PASS] G5d pages pairwise visually distinct (content-mask IoU < 0.80)
@@ -94,6 +94,7 @@ $ python tools/verify_gates.py
        review=12 hires=12
 ==============================================================
 ALL GATES: PASS
+
 
 $ python tools/make_package.py
 wrote screenshot_package.xlsx sheets: ['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots']
