@@ -44,7 +44,7 @@ unified status bar, fictional data, no debug markers) is unchanged.
 - `screenshot_package.xlsx` — Excel package, 4 sheets: Screenshot checklist (12 rows), Screenshot specification, Review screenshots (12 embedded images, labelled No./page/purpose), Hi-res screenshots (12 embedded images).
 - `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG, one distinct layout per page.
 - `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG.
-- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 17 gate checks.
+- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder; gate script runs 17 checks named G1-G9 (incl. sub-gates G5b, G5c, G5d, G5e); there is no gate G10 or beyond.
 - `verification_log.md`, `README.md` — real outputs and integration points.
 
 ## Acceptance criteria — implementation, gate and raw result
@@ -110,6 +110,32 @@ wrote screenshot_package.xlsx sheets: ['Screenshot checklist', 'Screenshot speci
 $ python -c "import zipfile;print(len([n for n in zipfile.ZipFile('screenshot_package.xlsx').namelist() if n.startswith('xl/media/')]))"
 24
 ```
+
+Key code excerpt — the embedding caps validated before any image enters the workbook (tools/make_package.py):
+
+```python
+SPEC_DIMS = {"review_file": (375, 812), "hires_file": (1170, 2532)}
+PER_FILE_MAX_BYTES = 2 * 1024 * 1024
+def validate_for_embedding(img_path, file_key):
+    with Image.open(img_path) as im:
+        dims = im.size
+    if dims != SPEC_DIMS[file_key]:
+        raise ValueError(f"{img_path.name}: dims {dims} != spec {SPEC_DIMS[file_key]}")
+    if img_path.stat().st_size > PER_FILE_MAX_BYTES:
+        raise ValueError("per-file size cap exceeded")
+```
+
+and the layout-distinctness gate core (tools/verify_gates.py, G5d):
+
+```python
+ma, mb = mask_a.getdata(), mask_b.getdata()   # binary content masks
+inter = sum(1 for x, y in zip(ma, mb) if x and y)
+union = sum(1 for x, y in zip(ma, mb) if x or y)
+iou = inter / union if union else 1.0
+# gate fails when any pair reaches 0.80 (old same-template set: all 66 pairs 0.878-0.932)
+```
+
+Both scripts run offline with Pillow/openpyxl only (`python tools/verify_gates.py` re-renders every page and byte-compares against the shipped PNGs — deterministic, no network, no browser).
 
 ## Scope, dependency and confidentiality
 Flat one-time scope: checklist + specs + full screenshot package + hi-res set. S3-MINI is a local page stub; swap point documented in README, no other S4-REV tickets included. Screenshot dimensions follow the current documented mini-program review spec (375x812 viewport; 3x hi-res for promotional use) and are defined in one place in tools/make_screenshots.py; they can be changed in a single edit if the platform spec changes. The S3-MINI pages are rendered from a local stub as the ticket explicitly permits (interface stubs or mocks first); swap point is documented in README. Only fictional data; no real personal or enterprise information; no client name.

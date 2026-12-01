@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.log
 evidence/precheck_result*.json
+evidence/submit_*.py
