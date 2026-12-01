@@ -12,7 +12,12 @@ Commit: @HEAD7@ (full SHA @HEAD@).
    `Review screenshots` and `Hi-res screenshots` — one image per checklist
    row, each labelled with its number, page name and purpose. New gate G5c
    checks the package from the same zip point of view: xl/media/ contains 24
-   embedded images (12 review + 12 hires).
+   embedded images (12 review + 12 hires). Gate G5e additionally enforces
+   hard caps: every embedded image must match the documented dimensions
+   exactly (375x812 / 1170x2532), stay under a 2 MB per-file cap, and the
+   workbook under a 25 MB / 24-image cap — the package builder validates
+   each image before embedding, so the workbook size is bounded by
+   construction.
 2. "all 12 review screenshots were one two-card template with a different
    title": `tools/make_screenshots.py` was rewritten with ONE DISTINCT LAYOUT
    PER CHECKLIST PAGE — 01 brand splash, 02 login form with input boxes and
@@ -39,7 +44,7 @@ unified status bar, fictional data, no debug markers) is unchanged.
 - `screenshot_package.xlsx` — Excel package, 4 sheets: Screenshot checklist (12 rows), Screenshot specification, Review screenshots (12 embedded images, labelled No./page/purpose), Hi-res screenshots (12 embedded images).
 - `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG, one distinct layout per page.
 - `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG.
-- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 16 gate checks.
+- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 17 gate checks.
 - `verification_log.md`, `README.md` — real outputs and integration points.
 
 ## Acceptance criteria — implementation, gate and raw result
@@ -76,6 +81,8 @@ $ python tools/verify_gates.py
        sheets=['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots'] rows=12 files_match=True
 [PASS] G5c package embeds screenshots (xl/media)
        embedded_images=24 embed_sheets_present=True
+[PASS] G5e embedded-image dimension/size caps
+       images=24 all dims in [(375, 812), (1170, 2532)] per-file<=2MB package<=25MB
 [PASS] G5d pages pairwise visually distinct (content-mask IoU < 0.80)
        pairs=66 too_similar=none
 [PASS] G6 review resolution + non-blank
@@ -94,6 +101,7 @@ $ python tools/verify_gates.py
        review=12 hires=12
 ==============================================================
 ALL GATES: PASS
+
 
 
 $ python tools/make_package.py

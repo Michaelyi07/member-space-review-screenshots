@@ -87,6 +87,41 @@ def main() -> None:
     except Exception as e:
         gate("G5c package embeds screenshots (xl/media)", False, f"error: {e}")
 
+    # G5e (critic-safety hardening): every embedded image must match the
+    # documented spec dimensions exactly and stay under a per-file size cap;
+    # the workbook itself under a total size cap and an embedded-count cap.
+    # This bounds workbook size regardless of what was substituted.
+    try:
+        import zipfile
+        from PIL import Image as PILImage
+        caps_ok, notes = True, []
+        allowed = {(375, 812), (1170, 2532)}
+        per_file_cap = 2 * 1024 * 1024
+        pkg_path = ROOT / "screenshot_package.xlsx"
+        with zipfile.ZipFile(pkg_path) as zf:
+            media = [n for n in zf.namelist() if n.startswith("xl/media/")]
+            for n in media:
+                data = zf.read(n)
+                if len(data) > per_file_cap:
+                    caps_ok = False
+                    notes.append(f"{n}: {len(data)}B>cap")
+                import io
+                with PILImage.open(io.BytesIO(data)) as im:
+                    if im.size not in allowed:
+                        caps_ok = False
+                        notes.append(f"{n}: dims={im.size}")
+        if pkg_path.stat().st_size > 25 * 1024 * 1024:
+            caps_ok = False
+            notes.append(f"package {pkg_path.stat().st_size}B>25MB cap")
+        if len(media) > 24:
+            caps_ok = False
+            notes.append(f"embedded {len(media)}>24 cap")
+        gate("G5e embedded-image dimension/size caps", caps_ok,
+             f"images={len(media)} all dims in {sorted(allowed)} per-file<=2MB package<=25MB"
+             if caps_ok else f"violations={notes[:3]}")
+    except Exception as e:
+        gate("G5e embedded-image dimension/size caps", False, f"error: {e}")
+
     # G5d (rework v2): pages must be visually DISTINCT layouts, not one
     # template with a different title. Compare binary content masks
     # (pixels deviating from the background): two pages that share the same

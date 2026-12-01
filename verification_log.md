@@ -61,6 +61,8 @@ $ python tools/verify_gates.py
        sheets=['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots'] rows=12 files_match=True
 [PASS] G5c package embeds screenshots (xl/media)
        embedded_images=24 embed_sheets_present=True
+[PASS] G5e embedded-image dimension/size caps
+       images=24 all dims in [(375, 812), (1170, 2532)] per-file<=2MB package<=25MB
 [PASS] G5d pages pairwise visually distinct (content-mask IoU < 0.80)
        pairs=66 too_similar=none
 [PASS] G6 review resolution + non-blank
@@ -79,6 +81,7 @@ $ python tools/verify_gates.py
        review=12 hires=12
 ==============================================================
 ALL GATES: PASS
+
 
 ```
 

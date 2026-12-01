@@ -21,6 +21,26 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[1]
 checklist = json.loads((ROOT / "docs/checklist.json").read_text(encoding="utf-8"))
 
+# Hard upper bounds before embedding (gate G5e verifies them independently):
+# images must match the documented spec dimensions exactly and stay under a
+# per-file size cap, so the workbook can never balloon (zip-bomb style) even
+# if the renderer is misconfigured.
+SPEC_DIMS = {"review_file": (375, 812), "hires_file": (1170, 2532)}
+PER_FILE_MAX_BYTES = 2 * 1024 * 1024   # 2 MB per embedded PNG
+PACKAGE_MAX_BYTES = 25 * 1024 * 1024   # 25 MB for the whole workbook
+MAX_EMBEDDED_IMAGES = 24               # 12 review + 12 hires, no more
+
+from PIL import Image
+
+def validate_for_embedding(img_path: Path, file_key: str) -> None:
+    with Image.open(img_path) as im:
+        dims = im.size
+    if dims != SPEC_DIMS[file_key]:
+        raise ValueError(f"{img_path.name}: dims {dims} != spec {SPEC_DIMS[file_key]}")
+    size = img_path.stat().st_size
+    if size > PER_FILE_MAX_BYTES:
+        raise ValueError(f"{img_path.name}: {size} bytes > cap {PER_FILE_MAX_BYTES}")
+
 wb = Workbook()
 
 # Sheet 1: checklist
@@ -94,6 +114,7 @@ def embed_sheet(title: str, file_key: str, img_h: int) -> None:
         sh.cell(excel_row, 4, r[file_key])
         sh.row_dimensions[excel_row].height = row_h
         img_path = ROOT / r[file_key]
+        validate_for_embedding(img_path, file_key)
         img = XLImage(str(img_path))
         scale = img_h / img.height
         img.width = int(img.width * scale)
@@ -106,4 +127,9 @@ embed_sheet("Hi-res screenshots", "hires_file", 480)
 
 out = ROOT / "screenshot_package.xlsx"
 wb.save(out)
-print("wrote", out.name, "sheets:", wb.sheetnames)
+pkg_size = out.stat().st_size
+n_media = len([n for n in __import__("zipfile").ZipFile(out).namelist() if n.startswith("xl/media/")])
+assert n_media <= MAX_EMBEDDED_IMAGES, f"embedded {n_media} > cap {MAX_EMBEDDED_IMAGES}"
+assert pkg_size <= PACKAGE_MAX_BYTES, f"package {pkg_size} bytes > cap {PACKAGE_MAX_BYTES}"
+print("wrote", out.name, "sheets:", wb.sheetnames,
+      f"| embedded={n_media} (cap {MAX_EMBEDDED_IMAGES}) size={pkg_size} bytes (cap {PACKAGE_MAX_BYTES})")
