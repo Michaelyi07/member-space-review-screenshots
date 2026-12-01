@@ -10,12 +10,12 @@ materials. 12 pages (>= 10 required), all populated with fictional data.
 |---|---|
 | `docs/checklist.json` | Machine-readable checklist, 12 rows (no., page, purpose, two files, flags) |
 | `docs/checklist.md` | Human-readable checklist and specification |
-| `screenshot_package.xlsx` | Excel package: checklist sheet + specification sheet |
-| `screenshots/review/01_review.png` … `12_review.png` | Review set, 375 x 812 px |
+| `screenshot_package.xlsx` | Excel package, 4 sheets: checklist + specification + Review screenshots (12 embedded images) + Hi-res screenshots (12 embedded images), one image per checklist row labelled with number, page and purpose |
+| `screenshots/review/01_review.png` … `12_review.png` | Review set, 375 x 812 px, one distinct layout per page (splash, login form, dashboard, listing hall, detail, street map with markers, dated event list, registration form, ticket face, feed, membership card, chat) |
 | `screenshots/hires/01_hires.png` … `12_hires.png` | Hi-res set, 1170 x 2532 px |
-| `tools/make_screenshots.py` | Renderer from the S3-MINI page stub (fictional strings only) |
-| `tools/make_package.py` | Builds the Excel package from the checklist |
-| `tools/verify_gates.py` | 11 mechanical gates (counts, filenames, flags, resolution, non-blank, status bar) |
+| `tools/make_screenshots.py` | Per-page renderer from the S3-MINI page stub (fictional strings only) |
+| `tools/make_package.py` | Builds the Excel package (text sheets + embedded screenshots) from the checklist |
+| `tools/verify_gates.py` | 14 mechanical gates (counts, filenames, flags, embedded images via xl/media, pairwise layout distinctness, resolution, non-blank, status bar, byte-identical re-render) |
 | `verification_log.md` | Real commands and raw outputs |
 
 ## Filename ↔ checklist number rule

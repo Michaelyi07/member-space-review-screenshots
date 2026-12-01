@@ -71,6 +71,46 @@ def main() -> None:
     except Exception as e:
         gate("G5b Excel package sheets+rows+filenames", False, f"error: {e}")
 
+    # G5c (rework v2): the package must EMBED the screenshots. The rework
+    # notice inspected the xlsx from the zip point of view (xl/media/), so
+    # does this gate: >= 24 embedded images (12 review + 12 hires) and the
+    # two embedding sheets present.
+    try:
+        import zipfile
+        with zipfile.ZipFile(ROOT / "screenshot_package.xlsx") as zf:
+            media = [n for n in zf.namelist() if n.startswith("xl/media/")]
+        from openpyxl import load_workbook
+        wb2 = load_workbook(ROOT / "screenshot_package.xlsx")
+        sheets_ok = "Review screenshots" in wb2.sheetnames and "Hi-res screenshots" in wb2.sheetnames
+        gate("G5c package embeds screenshots (xl/media)", len(media) >= 24 and sheets_ok,
+             f"embedded_images={len(media)} embed_sheets_present={sheets_ok}")
+    except Exception as e:
+        gate("G5c package embeds screenshots (xl/media)", False, f"error: {e}")
+
+    # G5d (rework v2): pages must be visually DISTINCT layouts, not one
+    # template with a different title. Compare binary content masks
+    # (pixels deviating from the background): two pages that share the same
+    # template with only re-labelled text have near-identical masks
+    # (IoU -> 1.0); distinct layouts place content elsewhere (low IoU).
+    # No two pages may have content-mask IoU >= 0.80.
+    BG_L = 249
+    masks = {}
+    for p in sorted((ROOT / "screenshots" / "review").glob("*.png")):
+        g = Image.open(p).convert("L")
+        masks[p.stem.split("_")[0]] = g.point(lambda v: 255 if v < 240 else 0)
+    nums = sorted(masks)
+    similar = []
+    for i, a in enumerate(nums):
+        for b in nums[i + 1:]:
+            ma, mb = masks[a].getdata(), masks[b].getdata()
+            inter = sum(1 for x, y in zip(ma, mb) if x and y)
+            union = sum(1 for x, y in zip(ma, mb) if x or y)
+            iou = inter / union if union else 1.0
+            if iou >= 0.80:
+                similar.append(f"{a}~{b}:{iou:.2f}")
+    gate("G5d pages pairwise visually distinct (content-mask IoU < 0.80)", not similar,
+         f"pairs={len(nums)*(len(nums)-1)//2} too_similar={similar[:3] if similar else 'none'}")
+
     # Image checks: non-blank, resolution, unified status bar across each set.
     for set_name, (ew, eh) in (("review", (375, 812)), ("hires", (1170, 2532))):
         imgs = sorted((ROOT / "screenshots" / set_name).glob("*.png"))

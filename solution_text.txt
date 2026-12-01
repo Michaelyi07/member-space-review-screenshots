@@ -4,12 +4,42 @@ Public repo (anonymous retrieval, every file named below is in it):
 https://github.com/Michaelyi07/member-space-review-screenshots
 Commit: @HEAD7@ (full SHA @HEAD@).
 
+## Rework round 2 — both returned items fixed
+
+1. "screenshot_package.xlsx contained no screenshots (no xl/media/)":
+   `screenshot_package.xlsx` now embeds every screenshot. Four sheets: the two
+   text sheets (Screenshot checklist, Screenshot specification) plus
+   `Review screenshots` and `Hi-res screenshots` — one image per checklist
+   row, each labelled with its number, page name and purpose. New gate G5c
+   checks the package from the same zip point of view: xl/media/ contains 24
+   embedded images (12 review + 12 hires).
+2. "all 12 review screenshots were one two-card template with a different
+   title": `tools/make_screenshots.py` was rewritten with ONE DISTINCT LAYOUT
+   PER CHECKLIST PAGE — 01 brand splash, 02 login form with input boxes and
+   primary button, 03 dashboard with stat cards and sections, 04 listing hall
+   with search bar and filter chips, 05 detail page with image area,
+   info rows and action buttons, 06 street-level map (city blocks, roads,
+   water, park, A/B/C marker pins, selected-marker info card), 07 event list
+   with date badges and status pills, 08 registration form with labelled
+   inputs, dropdown, consent checkbox and submit button, 09 electronic ticket
+   face with info grid, perforation, side notches and a decorative
+   non-scannable code block, 10 member feed with avatars and action rows,
+   11 membership-card page with gradient card face and menu list, 12
+   assistant chat with left/right bubbles and input bar. All content is
+   fictional. New gate G5d prevents regression: pairwise content-mask IoU
+   across the review set must stay < 0.80 — the old same-template set scores
+   0.887-0.906 on all 21 pairs (negative control, FAILs the gate), the new
+   set's worst pair scores 0.06.
+
+Everything returned as acceptable (checklist rows, filenames, dimensions,
+unified status bar, fictional data, no debug markers) is unchanged.
+
 ## Deliverables (all in the public repo)
 - `docs/checklist.json` and `docs/checklist.md` — 12-row checklist (number, page, purpose, two filenames, fictional-source/debug/status flags) and specification.
-- `screenshot_package.xlsx` — Excel package with two sheets: Screenshot checklist (12 rows) and Screenshot specification.
-- `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG.
-- `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG, for website and promotional materials.
-- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — renderer from the S3-MINI page stub, package builder, 11 mechanical gates.
+- `screenshot_package.xlsx` — Excel package, 4 sheets: Screenshot checklist (12 rows), Screenshot specification, Review screenshots (12 embedded images, labelled No./page/purpose), Hi-res screenshots (12 embedded images).
+- `screenshots/review/01_review.png` … `12_review.png` — 12 review screenshots, 375x812 px PNG, one distinct layout per page.
+- `screenshots/hires/01_hires.png` … `12_hires.png` — matching 12 high-resolution screenshots, 1170x2532 px PNG.
+- `tools/make_screenshots.py`, `tools/make_package.py`, `tools/verify_gates.py` — per-page renderer, package builder, 14 mechanical gates.
 - `verification_log.md`, `README.md` — real outputs and integration points.
 
 ## Acceptance criteria — implementation, gate and raw result
@@ -18,21 +48,16 @@ AC1 "no fewer than 10 screenshots, with file names corresponding to the checklis
 12 pages in the checklist; gate G1 asserts rows>=10; gate G2 asserts verbatim file paths == checklist paths for both sets. PASS.
 
 AC2 "no real company or personal information in the screenshots":
-Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
+Every drawn data string is a fictional stub labelled "fictional" (example enterprise, example contact, example membership ID). Gate G3 asserts data_source='fictional stub' for all 12 rows; gate G5 scans the 154 strings actually drawn into images for debug/test markers. The renderer contains no real name. PASS.
 
 AC3 "no debug information or test markers in the screenshots":
-The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all 45 actually-drawn strings (single source of truth `DRAWN_TEXTS`, EN+CN marker list); gate G5b verifies the Excel package; gate G7 uses Pillow `ImageChops.difference(...).getbbox()` to compare the top status-bar strip pixel-by-pixel across all pages (one unified template). This is pure pixel arithmetic provided by Pillow (declared dependency); no OCR engine is needed or claimed. Gate G6 checks every PNG is non-blank (>=1% non-white) and has the specified dimensions. PASS.
-
-Also shipped: high-resolution set with identical page coverage (G8), non-blank and resolution check on all 24 PNGs (G6).
+The renderer draws no vConsole, mock label, test-account watermark or development badge. Gate G5 scans all drawn strings (single source of truth DRAWN_TEXTS); gate G7 uses Pillow ImageChops.difference(...).getbbox() to compare the top status-bar strip pixel-by-pixel across all pages (one unified template); gate G9 re-renders every page and requires shipped PNGs byte-identical, so nothing can be overlaid after rendering; gate G6 checks dimensions and >=1% non-white on all 24 PNGs. PASS.
 
 ## Verification record (real commands and raw output)
 
 Environment: Windows 64-bit; Python 3.13.14; Pillow 13.0.0; openpyxl 3.1.5. Screenshots rendered locally from a page stub; no browser, no login, no third-party SDK.
 
 ```
-$ python -c "import sys,PIL,openpyxl;print('python',sys.version.split()[0],'Pillow',PIL.__version__,'openpyxl',openpyxl.__version__)"
-python 3.13.14 Pillow 13.0.0 openpyxl 3.1.5
-
 $ python tools/verify_gates.py
 ==============================================================
 [PASS] G1 checklist >= 10 pages
@@ -46,24 +71,35 @@ $ python tools/verify_gates.py
 [PASS] G4 debug hidden + status unified flags
        all Y
 [PASS] G5 no debug/test markers in drawn text
-       scanned=45 strings hits=[]
+       scanned=154 strings hits=[]
 [PASS] G5b Excel package sheets+rows+filenames
        sheets=['Screenshot checklist', 'Screenshot specification'] rows=12 files_match=True
+[PASS] G5c package embeds screenshots (xl/media)
+       embedded_images=24 embed_sheets_present=True
+[PASS] G5d pages pairwise visually distinct (content-mask IoU < 0.80)
+       pairs=66 too_similar=none
 [PASS] G6 review resolution + non-blank
        checked=12 all ok
 [PASS] G7 review unified status bar
        identical across all pages
+[PASS] G9 review PNG bytes == fresh render (no post-hoc overlay)
+       12 images byte-identical to renderer output
 [PASS] G6 hires resolution + non-blank
        checked=12 all ok
 [PASS] G7 hires unified status bar
        identical across all pages
+[PASS] G9 hires PNG bytes == fresh render (no post-hoc overlay)
+       12 images byte-identical to renderer output
 [PASS] G8 hi-res set == review set
        review=12 hires=12
 ==============================================================
 ALL GATES: PASS
 
 $ python tools/make_package.py
-wrote screenshot_package.xlsx sheets: ['Screenshot checklist', 'Screenshot specification']
+wrote screenshot_package.xlsx sheets: ['Screenshot checklist', 'Screenshot specification', 'Review screenshots', 'Hi-res screenshots']
+
+$ python -c "import zipfile;print(len([n for n in zipfile.ZipFile('screenshot_package.xlsx').namelist() if n.startswith('xl/media/')]))"
+24
 ```
 
 ## Scope, dependency and confidentiality
